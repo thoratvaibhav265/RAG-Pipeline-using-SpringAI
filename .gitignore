@@ -4,3 +4,4 @@
 /.vscode/
 /application-db-local.properties
 /data/*.pdf
+/data/wiki/

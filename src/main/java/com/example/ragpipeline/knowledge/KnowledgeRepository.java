@@ -38,6 +38,11 @@ public class KnowledgeRepository {
                        setweight(to_tsvector('english', replace(replace(file_name, '_', ' '), '-', ' ')), 'A') ||
                        setweight(to_tsvector('english', content), 'B')
                 FROM pdf_chunks
+                UNION ALL
+                SELECT 'wiki_chunks', id, file_name, NULL::integer, content,
+                       setweight(to_tsvector('english', replace(file_name, '-', ' ')), 'A') ||
+                       setweight(to_tsvector('english', content), 'B')
+                FROM wiki_chunks
             ), search_terms AS (
                 SELECT plainto_tsquery('english', term) AS query
                 FROM unnest(tsvector_to_array(to_tsvector('english', :question))) AS terms(term)
