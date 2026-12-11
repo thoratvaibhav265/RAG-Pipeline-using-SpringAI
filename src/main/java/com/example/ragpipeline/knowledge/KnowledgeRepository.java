@@ -12,27 +12,8 @@ public class KnowledgeRepository {
 
     private static final String SEARCH = """
             WITH documents AS (
-                SELECT 'announcements' AS source_table, id, title, NULL::integer AS page,
-                       concat(body, E'\n', 'Announcement publication (UTC): ', published_at AT TIME ZONE 'UTC',
-                              CASE WHEN expires_at IS NOT NULL
-                                   THEN concat('; Announcement expiry (UTC): ', expires_at AT TIME ZONE 'UTC')
-                                   ELSE '' END) AS content,
-                       setweight(to_tsvector('english', title), 'A') ||
-                       setweight(to_tsvector('english', body), 'B') AS search_document
-                FROM announcements
-                UNION ALL
-                SELECT 'release_notes', id, title, NULL::integer,
-                       concat('Product: ', product, '; Version: ', version,
-                              '; Released: ', released_on, E'\n', body),
-                       setweight(to_tsvector('english', concat_ws(' ', product, version, title)), 'A') ||
-                       setweight(to_tsvector('english', body), 'B')
-                FROM release_notes
-                UNION ALL
-                SELECT 'faqs', id, question, NULL::integer,
-                       concat('Category: ', category, E'\n', answer),
-                       setweight(to_tsvector('english', concat_ws(' ', category, question)), 'A') ||
-                       setweight(to_tsvector('english', answer), 'B')
-                FROM faqs
+                SELECT source_table, id, title, NULL::integer AS page, content, search_document
+                FROM database_knowledge
                 UNION ALL
                 SELECT 'pdf_chunks', id, file_name, page_number, content,
                        setweight(to_tsvector('english', replace(replace(file_name, '_', ' '), '-', ' ')), 'A') ||
